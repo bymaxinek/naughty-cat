@@ -873,3 +873,7 @@ button:active {
 .lb-row span:nth-child(2){overflow-wrap:anywhere;}.lb-row span:nth-child(n+3){text-align:right;}
 .lb-place-1 {background:#f5d589;}.lb-place-2 {background:#dedce0;}.lb-place-3 {background:#e9b797;}
 .lb-actions {display:flex;justify-content:center;gap:1cqw;}
+
+/* First-visit animation readiness: keep the existing menu artwork intact. */
+#animation-load-status { position:absolute; left:12%; right:12%; top:58%; z-index:14; text-align:center; font:700 2.2cqw Fredoka,Arial,sans-serif; color:#654339; text-shadow:0 1px 2px #fff0df; pointer-events:none; }
+#main-menu #play-button:disabled { cursor:wait; }

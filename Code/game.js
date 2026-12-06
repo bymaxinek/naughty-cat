@@ -1160,3 +1160,80 @@ async function refreshLeaderboard() {
         lbEl('lb-rank').textContent='Global rank: #'+(count+1)+' • Online best: '+mine.high_score;
     } catch(e) { if(id===lbRefreshId)status.textContent='Leaderboard unavailable. Your local score is safe. Try Refresh.'; console.warn('Leaderboard:',e.message); }
 }
+
+
+// Warm the actual CSS animation resources before accepting a normal Play click.
+// Keep references alive throughout gameplay so the browser can reuse decoded images.
+const animationCache = new Map();
+const animationPaths = [
+    "cat_walk.gif", "cat_swipe_normal_HD_animated.png",
+    "cat_swipe_special_animated.png", "cat_caught.gif",
+    "cat_innocent_front.gif", "cat_stretch.gif", "cat_innocent_angle.gif",
+    "cat_innocent_back.gif", "cat_groom.gif", "cat_adjust_specs.gif",
+    "cat_clean_specs.gif", "cat_paw_air.gif", "owner_idle.gif",
+    "owner_stretch.gif", "owner_toy.png", "owner_look_around.gif"
+].map(name => "../Assets/Character/" + name);
+function warmAnimation(image, path) {
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            image.removeEventListener("load", loaded);
+            image.removeEventListener("error", failed);
+            error ? reject(error) : resolve();
+        };
+        const loaded = () => {
+            // decode() may reject for an otherwise valid animated image on some browsers.
+            if (typeof image.decode === "function") {
+                image.decode().then(() => finish(), () => image.naturalWidth ? finish() : failed());
+            } else finish();
+        };
+        const failed = () => finish(new Error("Could not load " + path));
+        const timer = setTimeout(failed, 30000);
+        image.addEventListener("load", loaded);
+        image.addEventListener("error", failed);
+        if (image.complete && image.naturalWidth) loaded();
+        else if (!image.src) image.src = path;
+        else if (image.complete) image.src = path;
+    });
+}
+const animationPlayButton = document.getElementById("play-button");
+const animationLoadStatus = document.getElementById("animation-load-status");
+let animationsReady = false;
+let animationLoading = false;
+async function prepareAnimations() {
+    if (animationLoading || animationsReady) return;
+    animationLoading = true;
+    animationPlayButton.disabled = true;
+    animationPlayButton.setAttribute("aria-busy", "true");
+    animationLoadStatus.hidden = false;
+    animationLoadStatus.textContent = "Loading animations…";
+    const jobs = animationPaths.map(path => {
+        if (!animationCache.has(path)) animationCache.set(path, new Image());
+        return warmAnimation(animationCache.get(path), path);
+    });
+    // The existing frame-based owner turn also needs to be ready.
+    ownerFrames.turn.forEach((image, i) => jobs.push(warmAnimation(image, `OwnerFrames/turn_${i}.png`)));
+    const results = await Promise.allSettled(jobs);
+    animationLoading = false;
+    animationPlayButton.disabled = false;
+    animationPlayButton.removeAttribute("aria-busy");
+    animationsReady = results.every(result => result.status === "fulfilled");
+    animationLoadStatus.hidden = animationsReady;
+    if (!animationsReady) {
+        animationLoadStatus.textContent = "Loading incomplete — tap Play to retry";
+        results.filter(result => result.status === "rejected").forEach(result => console.warn(result.reason));
+        // Retry failed downloads with fresh image objects on the next attempt.
+        for (const [path, image] of animationCache) if (!image.naturalWidth) animationCache.delete(path);
+    }
+}
+// Capture before the existing Play handlers so a round cannot start mid-download.
+animationPlayButton.addEventListener("click", event => {
+    if (animationsReady) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    void prepareAnimations();
+}, true);
+void prepareAnimations();
