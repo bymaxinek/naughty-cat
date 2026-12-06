@@ -1,0 +1,875 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap');
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #2d2529;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: min(100vw, 177.78dvh);
+    aspect-ratio: 16 / 9;
+    background-color: #fff0e5;
+    overflow: hidden;
+}
+
+#main-menu,
+#game-screen,
+#pause-menu,
+#game-over {
+    position: absolute;
+    inset: 0;
+}
+
+#main-menu,
+#pause-menu,
+#game-over {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+h1, h2 {
+    color: #654b43;
+}
+
+button {
+    background-color: #f5a9bd;
+    color: #654b43;
+    border: 3px solid #654b43;
+    border-radius: 20px;
+    padding: 12px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+#score {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+#high-score {
+    position: absolute;
+    top: 20px;
+    right: 100px;
+}
+
+#pause-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 14px;
+    padding: 8px;
+}
+
+#pause-menu,
+#game-over {
+    background: rgba(255, 240, 229, 0.9);
+    z-index: 10;
+}
+/* Game background */
+
+#game-container {
+    background-image: url("../Assets/Background/environment_daylight.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+/* Main menu logo */
+
+#main-menu h1 {
+    background-image: url("../Assets/UI/ui_logo.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 45%;
+    height: 45%;
+    font-size: 0;
+}
+/* Cat character */
+
+#cat {
+    position: absolute;
+    width: 30%;
+    height: 50%;
+    left: 0%;
+    bottom: 17%;
+
+    background-image: url("../Assets/Character/cat_walk.gif");
+    background-size: contain;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+
+    z-index: 3;
+}
+/* Owner character */
+
+#owner {
+    position: absolute;
+    width: 53%;
+    height: 94%;
+    left: 40%;
+    bottom: 30%;
+
+    background-image: url("../Assets/Character/owner_idle.gif");
+    background-size: contain;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+
+    z-index: 1;
+}
+/* Desk objects */
+
+.item {
+    position: absolute;
+    width: 12%;
+    height: 16.8%;
+    bottom: 20%;
+
+    background-image: url("../Assets/Objects/items_stationery.png");
+    background-size: 300% 200%;
+    background-repeat: no-repeat;
+
+    z-index: 2;
+}
+.item-pen {
+    left: 35%;
+    background-position: 0% 0%;
+    clip-path: inset(0% 0% 7% 0%);
+}
+
+.item-eraser {
+    left: 55%;
+    background-position: 50% 0%;
+}
+
+.item-notebook {
+    left: 75%;
+    background-position: 100% 0%;
+}
+/* Mobile gameplay controls */
+
+#game-screen {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.item {
+    pointer-events: none;
+    will-change: left;
+}
+/* Swipe animation */
+
+#cat.swiping {
+    background-image: url("../Assets/Character/cat_swipe_normal_HD_animated.png");
+    background-size: 130% auto;
+    background-position: center bottom;
+}
+
+/* Falling objects */
+
+.item.falling {
+    animation: itemFall 0.45s ease-in forwards;
+}
+
+@keyframes itemFall {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(30%, 250%) rotate(100deg);
+        opacity: 0;
+    }
+}
+
+/* Freeze falling objects when paused */
+
+#game-screen.paused .item {
+    animation-play-state: paused;
+}
+/* Owner stretching animation */
+
+#owner.stretching {
+    background-image: url("../Assets/Character/owner_stretch.gif");
+    background-size: 60% auto;
+    background-position: center bottom;
+}
+/* Owner turning around */
+
+#owner.turning {
+    background-image: url("../Assets/Character/owner_turn.gif") !important;
+    background-size: 20% auto;
+    background-position: center bottom;
+}
+
+/* Owner watching the cat */
+
+#owner.watching {
+    background-image: url("../Assets/Character/owner_look_around.gif") !important;
+    background-size: 60% auto;
+    background-position: center bottom;
+}
+/* Cat acting innocent */
+
+#cat.innocent {
+    background-image: url("../Assets/Character/cat_innocent_front.gif") !important;
+    background-size: 140% auto !important;
+    background-position: center bottom !important;
+
+    left: 0%;
+    bottom: 17%;
+}
+
+/* Cat stretching innocently */
+
+#cat.innocent-stretch {
+    background-image: url("../Assets/Character/cat_stretch.gif") !important;
+    background-size: 85% auto;
+    background-position: center bottom;
+}
+
+/* Cat getting caught */
+
+#cat.caught {
+    background-image: url("../Assets/Character/cat_caught.gif") !important;
+    background-size: contain;
+    background-position: center bottom;
+}
+/* Owner standing up before turning */
+
+/* Owner standing up */
+
+#owner.standing {
+    background-image: url("../Assets/Character/owner_stand.gif") !important;
+    background-size: 60% auto;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+
+/* Full-screen shocked cat animation */
+
+#cat.caught {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    background-color: black;
+    background-image: url("../Assets/Character/cat_caught.gif") !important;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    z-index: 9;
+}
+/* Synchronized owner frames: original artwork, no GIF looping. */
+#owner.standing,
+#owner.turning {
+    background-image: var(--owner-frame, none) !important;
+    background-size: 60% auto;
+    background-position: center bottom;
+}
+
+/* Final owner animation sizes */
+
+#owner.standing {
+    background-size: 60% auto !important;
+}
+
+#owner.turning {
+    background-size: 40% auto !important;
+}
+
+#owner.watching {
+    background-size: 55% auto !important;
+}
+/* Owner raising the cat toy */
+
+/* Owner raising the cat toy */
+
+#owner.standing {
+    background-image: url("../Assets/Character/owner_toy.png") !important;
+    background-size: 50% auto !important;
+    background-position: center bottom !important;
+    background-repeat: no-repeat;
+
+    bottom: 23%;
+
+    transform: none;
+    animation: none;
+}
+
+@keyframes toyWarning {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+
+    50% {
+        transform: rotate(-1.5deg);
+    }
+}
+
+/* Pause the warning animation */
+
+#game-screen.paused #owner {
+    animation-play-state: paused;
+}
+/* Owner watching size adjustment */
+
+#owner.watching {
+    background-size: 50% auto !important;
+}
+/* Owner turning adjustment */
+
+#owner.turning {
+    bottom: 25% !important;
+    background-size: 40% auto !important;
+    background-position: center bottom !important;
+
+    clip-path: inset(0 0 5.32% 0);
+}
+/* Individual object artwork */
+
+.item {
+    background-size: contain !important;
+    background-position: center bottom !important;
+    background-repeat: no-repeat;
+    clip-path: none !important;
+    width: 12%;
+    height: 16.8%;
+    bottom: 20%;
+}
+/* Small objects */
+
+.item-eraser,
+.item-lipstick,
+.item-serum,
+.item-cookies {
+    width: 8%;
+    height: 11.2%;
+}
+
+/* Medium objects */
+
+.item-pen,
+.item-mouse,
+.item-candle,
+.item-compact,
+.item-cream,
+.item-sticky_notes,
+.item-face_mask,
+.item-scissors {
+    width: 10%;
+    height: 14%;
+}
+
+/* Extra large objects */
+
+.item-keyboard,
+.item-plant,
+.item-pen_holder {
+    width: 16%;
+    height: 22.4%;
+}
+/* Super-hard swipe animation */
+
+#cat.special-swiping {
+    background-image: url("../Assets/Character/cat_swipe_special_animated.png") !important;
+    background-size: 130% auto !important;
+    background-position: center bottom !important;
+    background-repeat: no-repeat;
+
+    animation: powerfulSwipe 0.5s ease-out;
+    transform-origin: center bottom;
+}
+
+@keyframes powerfulSwipe {
+    0% {
+        transform: translateX(0) rotate(0deg);
+    }
+
+    15% {
+        transform: translateX(-2%) rotate(-3deg);
+    }
+
+    30% {
+        transform: translateX(5%) rotate(4deg);
+    }
+
+    75%, 100% {
+        transform: translateX(0) rotate(0deg);
+    }
+}
+/* Cute score and high score counters */
+
+#score,
+#high-score {
+    font-family: "Arial Rounded MT Bold",
+                 "Trebuchet MS", sans-serif;
+
+    font-size: clamp(12px, 2.2vw, 30px);
+    font-weight: 900;
+    color: #654339;
+
+    padding: 0.5em 0.9em;
+    border: 3px solid #795044;
+    border-radius: 25px;
+
+    box-shadow: 0 4px 0 rgba(101, 67, 57, 0.25);
+
+    top: 2%;
+    z-index: 5;
+    white-space: nowrap;
+}
+
+#score {
+    left: 2%;
+    background-color: #fff3df;
+}
+
+#high-score {
+    right: 10%;
+    background-color: #ffd0df;
+}
+/* Main menu artwork */
+
+#main-menu {
+    background: url("../Assets/UI/ui_main_menu_reference.png")
+                center / 100% 100% no-repeat;
+}
+
+#main-menu h1 {
+    display: none;
+}
+
+#play-button {
+    position: absolute;
+    left: 34%;
+    top: 63%;
+    width: 32%;
+    height: 15%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0;
+    cursor: pointer;
+}
+
+/* Pause button */
+
+#pause-button {
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    width: 7%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+
+    background-image: url("../Assets/UI/ui_buttons_icons.png");
+    background-size: 1422.22% 948.15%;
+    background-position: 92.02% 9.06%;
+    background-repeat: no-repeat;
+    background-color: transparent;
+
+    border: none;
+    border-radius: 50%;
+    clip-path: circle(49%);
+    padding: 0;
+    font-size: 0;
+    z-index: 6;
+}
+
+/* Game Over artwork */
+
+#game-over {
+    background: url("../Assets/UI/ui_game_over_reference.png")
+                center / 100% 100% no-repeat;
+    container-type: inline-size;
+}
+
+#game-over h2 {
+    display: none;
+}
+
+/* Restart button */
+
+#retry-button {
+    position: absolute;
+    left: 32%;
+    top: 71%;
+    width: 35%;
+    height: 17%;
+    background: transparent;
+    border: none;
+    font-size: 0;
+    padding: 0;
+}
+
+/* Separate dynamic score numbers */
+
+#final-score {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    display: block;
+    pointer-events: none;
+}
+
+.result-score,
+.result-best {
+    position: absolute;
+    top: 54.5%;
+    width: 14.5%;
+    height: 9%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    background: #fbe0ce;
+    color: #42180f;
+
+    font-family: "Arial Rounded MT Bold",
+                 "Trebuchet MS", sans-serif;
+    font-size: 5cqw;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+}
+
+.result-score {
+    left: 30.8%;
+}
+
+#final-score .result-best {
+    position: absolute !important;
+    left: 61.2% !important;
+    right: auto !important;
+    top: 54.5% !important;
+    width: 14.5%;
+    height: 9%;
+    background: #fbe0ce;
+}
+#score,
+#high-score,
+#final-score .result-score,
+#final-score .result-best {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #42180f;
+}
+/* Original Pause menu artwork */
+
+#pause-menu {
+    background: url("../Assets/UI/ui_pause_menu_reference.png")
+                center / 100% 100% no-repeat;
+}
+
+#pause-menu h2 {
+    display: none;
+}
+
+#pause-menu button {
+    position: absolute;
+    left: 34%;
+    width: 32%;
+    height: 10%;
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0;
+    cursor: pointer;
+}
+
+#resume-button {
+    top: 40.5%;
+}
+
+#restart-button {
+    top: 51.5%;
+}
+
+#home-button {
+    top: 62.5%;
+}
+#result-home-button {
+    position: absolute;
+    left: 20%;
+    top: 72%;
+    width: 10%;
+    height: 17%;
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0;
+    cursor: pointer;
+    z-index: 12;
+}
+#result-home-button,
+#result-trophy-button {
+    position: absolute;
+    top: 72%;
+    width: 13%;
+    height: 15%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 20;
+}
+
+#result-home-button {
+    left: 17.8%;
+}
+
+#result-trophy-button {
+    left: 68.2%;
+}
+#result-home-button,
+#result-trophy-button {
+    position: absolute;
+    top: 72%;
+    width: 13%;
+    height: 15%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 20;
+}
+
+#result-home-button {
+    left: 17.8%;
+}
+
+#result-trophy-button {
+    left: 68.2%;
+}
+
+
+/* All innocent cat animations */
+
+#cat.innocent-angle {
+    background-image: url("../Assets/Character/cat_innocent_angle.gif") !important;
+    background-size: 140% auto !important;
+}
+
+#cat.innocent-back {
+    background-image: url("../Assets/Character/cat_innocent_back.gif") !important;
+    background-size: 85% auto !important;
+}
+
+#cat.innocent-groom {
+    background-image: url("../Assets/Character/cat_groom.gif") !important;
+    background-size: 85% auto !important;
+}
+
+#cat.innocent-adjust {
+    background-image: url("../Assets/Character/cat_adjust_specs.gif") !important;
+    background-size: 65% auto !important;
+    bottom: 19% !important;
+}
+
+#cat.innocent-clean {
+    background-image: url("../Assets/Character/cat_clean_specs.gif") !important;
+    background-size: 70% auto !important;
+    bottom: 20% !important;
+}
+
+#cat.innocent-paw {
+    background-image: url("../Assets/Character/cat_paw_air.gif") !important;
+    background-size: 85% auto !important;
+}
+/* Audio settings — responsive paw sliders */
+#game-container { container-type: inline-size; }
+#audio-settings { position: absolute; inset: 0; z-index: 30;
+    display: grid; place-items: center; background: #42251b70;
+}
+.audio-panel { width: 58%; padding: 3%; border: .4cqw solid #ce9c8b;
+    border-radius: 3cqw; background: #fff0df; display: grid; gap: 2cqw;
+    text-align: center; font-family: Fredoka, sans-serif;
+}
+.audio-panel h2 { font-size: 3.5cqw; }
+.volume-row { display: grid; grid-template-columns: 4.5cqw 1fr 6cqw;
+    align-items: center; gap: 1cqw; color: #654339; font-size: 3cqw;
+}
+.volume-row output { font-size: 2cqw; }
+.volume-row input { appearance: none; -webkit-appearance: none; width: 100%;
+    height: 2.5cqw; border: .35cqw solid #743a32; border-radius: 2cqw;
+    background: linear-gradient(to right, #f58fa8 0 var(--fill, 70%), #edc9b5 var(--fill, 70%) 100%);
+    cursor: pointer; touch-action: none; margin: 1cqw 0;
+}
+.volume-row input::-webkit-slider-thumb { appearance: none; width: 6cqw; height: 5cqw;
+    background: url('volume-paw.png') center / contain no-repeat; border: none; }
+.volume-row input::-moz-range-thumb { width: 6cqw; height: 5cqw;
+    background: url('volume-paw.png') center / contain no-repeat; border: none; }
+#close-settings-button { justify-self: center; font-size: 2.5cqw; padding: .7cqw 3cqw; }
+
+/* Live sliders on the pause page, separate from gameplay. */
+#pause-audio-controls {
+    position: absolute;
+    left: 32%;
+    top: 74%;
+    width: 35%;
+    height: 18%;
+    display: grid;
+    align-content: center;
+    gap: .9cqw;
+    padding: 1cqw 1.8cqw;
+    background: #fff0df;
+    border: .28cqw solid #ce9c8b;
+    border-radius: 2cqw;
+    z-index: 15;
+    touch-action: none;
+}
+#pause-audio-controls .volume-row {
+    grid-template-columns: 2.6cqw minmax(0, 1fr) 5cqw;
+    gap: .9cqw;
+    font-size: 2.1cqw;
+}
+#pause-audio-controls .volume-row input {
+    min-width: 0;
+    margin: 0;
+    height: 1.4cqw;
+    border-width: .22cqw;
+    border-radius: 2cqw;
+}
+#pause-audio-controls .volume-row input::-webkit-slider-thumb {
+    width: 4.2cqw;
+    height: 3.6cqw;
+}
+#pause-audio-controls .volume-row input::-moz-range-thumb {
+    width: 4.2cqw;
+    height: 3.6cqw;
+}
+#pause-audio-controls .volume-row output {
+    font-size: 1.6cqw;
+}
+
+/* Main menu: artwork supplies the visuals; buttons only handle input. */
+#main-menu button {
+    position: absolute; background: transparent; border: none; box-shadow: none;
+    padding: 0; font-size: 0; cursor: pointer; z-index: 12;
+    pointer-events: auto; transform: none; aspect-ratio: auto;
+}
+#main-menu #settings-button { left: 92%; top: 1%; width: 7.7%; height: 14%; right: auto; border-radius: 50%; }
+#main-menu #play-button { left: 34%; top: 63%; width: 33%; height: 16%; }
+#main-menu #main-trophy-button { left: 35.8%; top: 79%; width: 12.7%; height: 16%; }
+#main-menu #how-to-play-button { left: 51.5%; top: 79%; width: 13%; height: 16%; }
+#main-menu button:focus-visible { outline: 2px dashed #753e34; outline-offset: 2px; }
+#menu-info { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: #42251b88; }
+.info-panel { width: 57%; max-height: 90%; overflow: auto; padding: 2.5cqw 3cqw; border: .35cqw solid #ce9c8b; border-radius: 3cqw; background: #fff0df; color: #654339; font-family: Fredoka, Arial, sans-serif; text-align: center; display: grid; gap: 1.5cqw; }
+.info-panel h2 { font-size: 4cqw; color: #753e34; }
+.info-panel p, .info-panel li { font-size: 1.8cqw; line-height: 1.4; }
+.info-panel ol { text-align: left; padding-left: 2.2cqw; display: grid; gap: .7cqw; }
+#leaderboard-best { display: block; font-size: 6cqw; color: #b44e6b; margin: 1cqw; }
+#close-menu-info { justify-self: center; font-size: 2cqw; padding: .6cqw 3cqw; }
+
+
+/* Cat size: preserve the desk anchor and existing swipe transforms. */
+#cat:not(.caught) {
+    scale: 1.1;
+    transform-origin: center bottom;
+}
+/* Increase overall desk item size */
+.item {
+    scale: 1.08;
+    transform-origin: center bottom;
+}
+/* Timing line and combo feedback */
+#hit-line { position:absolute; left:32%; bottom:19%; height:11%; width:max(2px,.24cqw); transform:translateX(-50%); background:#815745; opacity:.82; border-radius:2px; z-index:2; pointer-events:none; }
+#hit-feedback { position:absolute; left:32%; bottom:37%; z-index:7; pointer-events:none; white-space:nowrap; font:700 3.1cqw Fredoka, sans-serif; text-shadow:0 1px 2px #fff0df; animation:hitPop .65s ease-out forwards; }
+#hit-feedback.perfect { color:#b67517; }
+#hit-feedback.hit { color:#397c4a; }
+#hit-feedback.miss { color:#986c60; }
+@keyframes hitPop { 0% { opacity:1; transform:translate(-50%,0) scale(.8); } 20% { opacity:1; transform:translate(-50%,-10%) scale(1.1); } 70% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-85%); } }
+#combo-display { position:absolute; top:12%; left:2%; z-index:6; font:700 2.8cqw Fredoka,sans-serif; color:#a94365; text-shadow:0 1px 2px #fff0df; pointer-events:none; }
+#result-combo { position:absolute; top:65%; left:50%; transform:translateX(-50%); z-index:2; font:700 2.2cqw Fredoka,sans-serif; color:#753e34; background:#fbe0ce; border-radius:1cqw; padding:.2cqw 1cqw; white-space:nowrap; pointer-events:none; }
+#game-screen.paused #hit-feedback { animation-play-state:paused; }
+
+/* Paw center uses the original dot position and remains the timing reference. */
+.hit-paw {
+    position: absolute;
+    left: var(--hit-marker-x, 0%);
+    top: auto;
+    bottom: 2cqw;
+    transform: translate(-50%, 50%);
+    width: max(16px, 2.1cqw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff6ed;
+    border: 1px solid #a65d70;
+    box-shadow: 0 1px 3px #65433988;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.hit-paw svg { width: 85%; height: 85%; display: block; }
+.item.falling .hit-paw { visibility: hidden; }
+#hit-line { z-index: 4; }
+
+/* All paw centres share the same screen-relative height, independent of item dimensions. */
+#game-screen > .hit-paw { bottom: 29%; top: auto; transform: translate(-50%, 50%); width: max(16px, 2.1cqw); height: max(16px, 2.1cqw); z-index: 2; }
+
+/* Lower only the default walking pose; other animations retain their positions. */
+#cat:not(.caught):not(.swiping):not(.special-swiping):not(.innocent):not(.innocent-stretch):not(.innocent-angle):not(.innocent-back):not(.innocent-groom):not(.innocent-adjust):not(.innocent-clean):not(.innocent-paw) {
+    bottom: 16%;
+}
+
+/* Owner slap cutscene: adjustable artwork overlay, normal characters return afterwards. */
+#slap-animation { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
+#game-screen.slap-active #cat { visibility:hidden; }
+#game-screen.slap-active .hit-paw, #game-screen.slap-active #hit-line { visibility:hidden; }
+
+#game-screen.slap-active .item, #game-screen.slap-active #hit-feedback { animation-play-state: paused; }
+
+#owner.slap-shocked { animation: slapShake .32s ease-out; transform-origin: center bottom; }
+@keyframes slapShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(4deg); } 45% { transform: rotate(-3deg); } 70% { transform: rotate(2deg); } }
+
+/* Global leaderboard and optional nickname prompt */
+#nickname-dialog {position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#42251b88;}
+#nickname-input {width:100%;font:600 2.6cqw Fredoka,Arial,sans-serif;padding:1cqw;border:.25cqw solid #ce9c8b;border-radius:1cqw;color:#654339;background:#fffaf3;}
+#nickname-form button,.lb-actions button {font-size:2cqw;padding:.55cqw 1.8cqw;border-width:.2cqw;}
+#nickname-skip {background:#fff0df;}
+#nickname-error {color:#a94365;}
+#leaderboard-content {display:grid;gap:.5cqw;}
+#leaderboard-best {font-size:4cqw;margin:0;}
+#lb-list {max-height:26cqw;overflow:auto;display:grid;gap:.35cqw;text-align:left;}
+.lb-row {display:grid;grid-template-columns:4.8cqw minmax(0,1fr) 7cqw;align-items:center;gap:.5cqw;padding:.55cqw .75cqw;border-radius:.8cqw;background:#f7ddcc;font-size:1.8cqw;}
+.lb-row span:nth-child(2){overflow-wrap:anywhere;}.lb-row span:nth-child(n+3){text-align:right;}
+.lb-place-1 {background:#f5d589;}.lb-place-2 {background:#dedce0;}.lb-place-3 {background:#e9b797;}
+.lb-actions {display:flex;justify-content:center;gap:1cqw;}

@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naughty Cat</title>
+    <link rel="stylesheet" href="style.css?v=leaderboard-score-only-1">
+</head>
+
+<body>
+
+    <div id="game-container">
+
+        <div id="main-menu">
+            <h1>Naughty Cat</h1>
+            <button id="play-button">Play</button>
+            <button id="main-trophy-button" aria-label="Leaderboard">Leaderboard</button>
+            <button id="how-to-play-button" aria-label="How to play">How to play</button>
+            <button id="settings-button" aria-label="Audio settings">⚙</button>
+        </div>
+
+        <div id="game-screen" hidden>
+            <div id="score">Score: 0</div>
+            <div id="high-score">Best: 0</div>
+
+            <div id="owner"></div>
+            <div id="cat"></div>
+            <canvas id="slap-animation" hidden aria-hidden="true"></canvas>
+            <div id="hit-line" aria-hidden="true"></div>
+            <div id="hit-feedback" hidden></div>
+            <div id="combo-display" hidden></div>
+
+<div id="objects">
+    <div class="item item-pen"></div>
+    <div class="item item-eraser"></div>
+    <div class="item item-notebook"></div>
+</div>
+
+            <button id="pause-button">Pause</button>
+        </div>
+
+        <div id="pause-menu" hidden>
+            <h2>Paused</h2>
+            <button id="resume-button">Resume</button>
+            <button id="restart-button">Restart</button>
+            <button id="home-button">Home</button>
+            <div id="pause-audio-controls" aria-label="Pause audio settings">
+                <label class="volume-row" for="pause-sfx-volume"><span aria-hidden="true">🔊</span><input id="pause-sfx-volume" aria-label="Sound effects volume" type="range" min="0" max="100" value="70"><output id="pause-sfx-value">70%</output></label>
+                <label class="volume-row" for="pause-music-volume"><span aria-hidden="true">♫</span><input id="pause-music-volume" aria-label="Music volume" type="range" min="0" max="100" value="35"><output id="pause-music-value">35%</output></label>
+            </div>
+        </div>
+
+<div id="game-over" hidden>
+    <h2>Game Over</h2>
+    <div id="final-score"></div>
+    <div id="result-combo"></div>
+    <button id="retry-button">Restart</button>
+    <button id="result-home-button">Home</button>
+    <button id="result-trophy-button">Leaderboard</button>
+</div>
+
+        <section id="menu-info" hidden role="dialog" aria-modal="true" aria-labelledby="menu-info-title">
+            <div class="info-panel">
+                <h2 id="menu-info-title"></h2>
+                <div id="leaderboard-content" hidden><p class="personal-best-label">Your personal best</p><strong id="leaderboard-best">0</strong><p id="lb-player"></p><p id="lb-rank">Global rank: —</p><p id="lb-status" role="status">Loading rankings…</p><div id="lb-list" aria-label="Top 100 global rankings"></div><div class="lb-actions"><button id="lb-refresh" type="button">Refresh</button><button id="lb-name" type="button">Nickname</button></div></div>
+                <div id="how-to-play-content" hidden><ol><li>Tap the screen, click or press Space to swipe items off the desk when they reach the cat.</li><li>Swipe when the center of the pink paw marker aligns with the line for a perfect hit. A swipe close to the line earns a normal hit. Perfect hits earn 2 points; normal hits earn 1. Misses reset your combo but do not end the game.</li><li>Watch the owner! Stop swiping when the owner turns to look at you.</li><li>Chain successful hits for combos. Items passing while the owner is watching do not break your combo. Getting caught ends the game.</li></ol></div>
+                <button id="close-menu-info">Back</button>
+            </div>
+        </section>
+        <section id="audio-settings" hidden aria-label="Audio settings">
+            <div class="audio-panel">
+                <h2>Sound Settings</h2>
+                <label class="volume-row" for="sfx-volume"><span aria-hidden="true">🔊</span><input id="sfx-volume" aria-label="Sound effects volume" type="range" min="0" max="100" value="70"><output id="sfx-value">70%</output></label>
+                <label class="volume-row" for="music-volume"><span aria-hidden="true">♫</span><input id="music-volume" aria-label="Music volume" type="range" min="0" max="100" value="35"><output id="music-value">35%</output></label>
+                <button id="close-settings-button">Back</button>
+            </div>
+        </section>
+        <section id="nickname-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="nickname-title">
+            <form id="nickname-form" class="info-panel">
+                <h2 id="nickname-title">Choose your nickname</h2>
+                <p id="nickname-description">Join the global leaderboard! No email needed. Your nickname is public.</p>
+                <input id="nickname-input" maxlength="20" required placeholder="Your nickname" autocomplete="off" aria-label="Nickname">
+                <p id="nickname-error" role="status"></p>
+                <button type="submit">Save nickname</button>
+                <button id="nickname-skip" type="button">Cancel</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="game.js?v=leaderboard-score-only-1"></script>
+
+</body>
+</html>
